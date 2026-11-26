@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(**/.env)", "Read(**/.env.*)",
+      "Read(**/*.jks)", "Read(**/*.keystore)", "Read(**/*.p12)", "Read(**/*.p8)", "Read(**/*.mobileprovision)",
+      "Read(**/google-services.json)", "Read(**/GoogleService-Info.plist)",
+      "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push origin main:*)",
+      "Bash(eas submit:*)", "Bash(npx eas submit:*)", "Bash(fastlane:*)",
+      "Bash(supabase db push:*)", "Bash(npx supabase db push:*)"
+    ]
+  }
+}
