@@ -17,8 +17,8 @@ Copy this file to the root of a client/bench repo. It overrides defaults.
 4. Lint/typecheck: fix the code, do not disable rules, add `@ts-ignore` or widen types to `any` to get green.
 5. Small commits, one concern each. Message: `rescue(<area>): <what>`.
 6. Upgrades (Expo SDK, RN): one SDK major at a time, `npx expo install --fix` then `expo-doctor` after each step, commit each step.
-7. Log time: each session appends `start/end, what, result` to `RESCUE-LOG.md` (measured hours drive pricing).
-8. Before declaring done, re-run `rescue-baseline.sh`, paste the new Summary under "After", then run the `rescue-reviewer` subagent on the full diff and fix what it confirms.
+7. Log time with `bash rescue-time.sh start "what"` / `stop "result"` (rows go into RESCUE-LOG.md; `total <high-estimate>` says when 1.5x is passed). Measured hours drive pricing.
+8. Before declaring done, re-run `rescue-baseline.sh . > after.md` and `node rescue-compare.cjs baseline.md after.md` (exit 1 = something got worse: fix it or explain it in RESCUE-LOG.md), paste the table under "After", then run the `rescue-reviewer` subagent on the full diff and fix what it confirms.
 9. Report "tested" vs "not tested" plainly. Never claim a store build, an iOS build or a review passed without proof (build URL, log, screenshot).
 
 ## Native builds

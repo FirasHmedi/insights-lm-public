@@ -9,12 +9,12 @@ Paste the full output of `rescue-baseline.sh <repo> ` here. Keep its Summary tab
 ## Plan
 1. ...
 
-## Time log (one line per session; measured hours drive pricing)
+## Time log (filled by `rescue-time.sh start/stop`; measured hours drive pricing)
 | Date | Start-End (UTC) | Hours | What | Result |
 |---|---|---|---|---|
 
 ## After
-Paste the Summary table of a new `rescue-baseline.sh` run.
+Paste the table of `node rescue-compare.cjs baseline.md after.md`. For the client delivery note: `--client`.
 
 ## Tested / not tested
 - Tested: ...
