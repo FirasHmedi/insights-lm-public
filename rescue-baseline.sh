@@ -152,7 +152,7 @@ if [ $STATIC = 0 ] && [ -f package.json ]; then
     run expo-export "CI=1 npx --no-install expo export --platform android --output-dir $TMP/export"; add "expo export android (JS bundle)" "$(ok $?)"
   fi
   if [ -f package-lock.json ]; then run audit "npm audit --omit=dev"; A=$(grep -oE '[0-9]+ vulnerabilit[a-z]+ \(.*\)|found 0 vulnerabilities' "$TMP/audit.log" | tail -1); add "npm audit (prod)" "${A:-FAIL (network or registry error, re-run)}"
-  elif [ $PM = yarn ] && [ ! -f .yarnrc.yml ]; then run audit "yarn audit --groups dependencies --summary"; A=$(grep -oE '[0-9]+ vulnerabilities found' "$TMP/audit.log" | tail -1); [ -n "$A" ] && A="$A ($(grep -oE 'Severity: .*' "$TMP/audit.log" | tail -1 | sed 's/Severity: //'))"; add "yarn audit (prod)" "${A:-FAIL (network or registry error, re-run)}"
+  elif [ $PM = yarn ] && [ ! -f .yarnrc.yml ]; then run audit "yarn audit --groups dependencies --summary"; A=$(grep -oE '[0-9]+ vulnerabilities found' "$TMP/audit.log" | tail -1); [ -n "$A" ] && A="$A ($(grep -oE 'Severity: .*' "$TMP/audit.log" | tail -1 | sed 's/Severity: //;s/ | /, /g'))"; add "yarn audit (prod)" "${A:-FAIL (network or registry error, re-run)}"
   elif [ $PM = pnpm ]; then run audit "pnpm audit --prod"; add "pnpm audit (prod)" "$(tail -1 "$TMP/audit.log")"; fi
 fi
 

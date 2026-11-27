@@ -11,6 +11,7 @@ Copy this file to the root of a client/bench repo. It overrides defaults.
 
 ## How to work
 1. Record the baseline before any change: `bash rescue-baseline.sh . > baseline.md`, paste it in `RESCUE-LOG.md` (copy `RESCUE-LOG.template.md`). Its Summary table is the "before" state.
+   Then `node rescue-report.cjs baseline.md --estimate` (internal hours, 1.5x stop line: keep it OUT of the repo, it goes to Firas only) and `--client` (plain-French pre-diagnostic, no hours or prices: Firas reads it before sending).
 2. Plan first (plan mode). Write the plan in `RESCUE-LOG.md` before touching code. Start with the "Known traps" of the baseline.
 3. Tests are locked: never delete, skip, weaken or rewrite an existing test to make it pass. New tests only add. If the app has 0 tests, write smoke tests first (Playwright for web, Maestro or a JS render test for mobile).
 4. Lint/typecheck: fix the code, do not disable rules, add `@ts-ignore` or widen types to `any` to get green.
