@@ -144,7 +144,7 @@ if [ $STATIC = 0 ] && [ -f package.json ]; then
   if node -e "process.exit(require('./package.json').scripts?.lint?0:1)" 2>/dev/null; then run lint "npm run -s lint"; c=$?; add lint "$(ok $c), $(grep -oE '[0-9]+ problems? \([0-9]+ errors?, [0-9]+ warnings?\)' "$TMP/lint.log" | tail -1)"; fi
   if node -e "process.exit(require('./package.json').scripts?.build?0:1)" 2>/dev/null; then run build "npm run -s build"; c=$?; add build "$(ok $c)"
     OUT=""; for o in dist build out; do [ -f "$o/index.html" ] && { OUT=$o; break; }; done
-    if [ $c = 0 ] && [ -n "$OUT" ] && [ -f "$KIT/rescue-smoke.cjs" ]; then echo "### smoke (built $OUT/ opened in Chromium)"; node "$KIT/rescue-smoke.cjs" "$OUT" "$TMP/smoke.png" > "$TMP/smoke.log" 2>&1; sc=$?; cat "$TMP/smoke.log"
+    if [ $c = 0 ] && [ -n "$OUT" ] && [ -f "$KIT/rescue-smoke.cjs" ]; then echo "### smoke (built $OUT/ opened in Chromium)"; node -e "require('playwright')" 2>/dev/null || node -e "require('playwright-core')" 2>/dev/null || $TO npx -y -p playwright-core@1.49.1 true >/dev/null 2>&1; node "$KIT/rescue-smoke.cjs" "$OUT" "$TMP/smoke.png" > "$TMP/smoke.log" 2>&1; sc=$?; cat "$TMP/smoke.log"
       case $sc in 0) add "smoke (page renders)" "OK";; 1) add "smoke (page renders)" "BLANK PAGE"; trap_ "built app shows a blank page or crashes: see the smoke JS errors (missing env or backend?).";; *) add "smoke (page renders)" "skipped";; esac; fi; fi
   if node -e "const t=require('./package.json').scripts?.test||'';process.exit(t&&!/no test specified/.test(t)?0:1)" 2>/dev/null; then run test "CI=1 npm test -s"; add tests "$(ok $?)"; else add tests "no test script ($NTEST test files)"; fi
   if [ -n "$EXPO" ]; then
