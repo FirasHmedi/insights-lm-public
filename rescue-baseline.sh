@@ -10,7 +10,7 @@ STATIC=0; [ "${1:-}" = "--static" ] && { STATIC=1; shift; }
 KIT=$(cd "$(dirname "$0")" && pwd)
 D=${1:-.}; cd "$D" || { echo "no such dir: $D" >&2; exit 1; }
 TMP=$(mktemp -d 2>/dev/null || mktemp -d -t rb); trap 'rm -rf "$TMP"' EXIT
-if command -v timeout >/dev/null; then TO="timeout 900"; elif command -v gtimeout >/dev/null; then TO="gtimeout 900"; elif command -v perl >/dev/null; then TO="perl -e 'alarm shift; exec @ARGV' 900"; else TO=""; fi
+if command -v timeout >/dev/null; then TO="timeout 900"; elif command -v gtimeout >/dev/null; then TO="gtimeout 900"; elif command -v perl >/dev/null; then TO="perl -e alarm(shift);exec(@ARGV) 900"; else TO=""; fi
 
 LIGHT=GREEN; WHY=""; TRAPS=""; SUMMARY=""
 bump(){ # bump <GREEN|ORANGE|RED> <reason>
