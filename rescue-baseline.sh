@@ -23,7 +23,7 @@ add(){ SUMMARY="$SUMMARY
 pkg(){ [ -f package.json ] && node -e "const p=require('./package.json');const d={...p.dependencies,...p.devDependencies};process.stdout.write(d['$1']||'')" 2>/dev/null; }
 major(){ echo "$1" | sed -E 's/^[^0-9]*([0-9]+).*/\1/;s/^[^0-9].*//'; }
 minor(){ echo "$1" | sed -E 's/^[^0-9]*[0-9]+\.([0-9]+).*/\1/;s/^[^0-9].*//'; }
-code_grep(){ git grep -nIE "$1" -- ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!node_modules' ':!dist' ':!build' ':!rescue-baseline.sh' ':!rescue-smoke.cjs' ':!CLAUDE.md' ':!RESCUE-LOG*' ':!.claude' ':!INTAKE-CHECKLIST.md' ':!SETUP.md' 2>/dev/null; }
+code_grep(){ git grep -nIE "$1" -- ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!node_modules' ':!dist' ':!build' ':!rescue-*' ':!CLAUDE.md' ':!RESCUE-LOG*' ':!.claude' ':!INTAKE-CHECKLIST.md' ':!SETUP.md' 2>/dev/null; }
 
 echo "# Baseline $(basename "$PWD"): $(date -u +%F)"; [ $STATIC = 1 ] && echo "_static mode: nothing installed or built_"; echo
 echo "## Repo"
