@@ -2,10 +2,11 @@
 // Usage: node rescue-smoke.cjs <built-dir with index.html> [screenshot.png]
 // Serves the folder locally (SPA fallback), opens it in headless Chromium, reports
 // visible text length, JS errors and failed requests. Exit 0 = renders, 1 = blank or crash, 2 = skipped.
-// Needs Playwright with a Chromium (present in the cloud container; on a Mac: npm i -g playwright && npx playwright install chromium).
+// Needs Playwright with a Chromium (present in the cloud container; on a Mac: npm i -g playwright-core is enough, it falls back to the installed Google Chrome).
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'dist'), shot = process.argv[3];
-let pw; try { pw = require('playwright'); } catch { try { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); } catch { console.log('- smoke: skipped (Playwright not installed)'); process.exit(2); } }
+let pw; const tryReq = n => { try { return require(n); } catch { try { return require(require('child_process').execSync('npm root -g').toString().trim() + '/' + n); } catch { return null; } } };
+pw = tryReq('playwright') || tryReq('playwright-core'); if (!pw) { { console.log('- smoke: skipped (Playwright not installed)'); process.exit(2); } }
 if (!fs.existsSync(path.join(dir, 'index.html'))) { console.log(`- smoke: skipped (no index.html in ${dir})`); process.exit(2); }
 const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm' };
 const srv = http.createServer((req, res) => {
@@ -16,7 +17,7 @@ const srv = http.createServer((req, res) => {
   const url = `http://127.0.0.1:${srv.address().port}/`;
   const errors = [], failed = [];
   let browser;
-  try { browser = await pw.chromium.launch(); } catch (e) { console.log('- smoke: skipped (no Chromium: ' + e.message.split('\n')[0] + ')'); srv.close(); process.exit(2); }
+  try { browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' })); } catch (e) { console.log('- smoke: skipped (no Chromium: ' + e.message.split('\n')[0] + ')'); srv.close(); process.exit(2); }
   const page = await browser.newPage();
   page.on('pageerror', e => errors.push(e.message.split('\n')[0]));
   page.on('console', m => m.type() === 'error' && errors.push(m.text().split('\n')[0]));
