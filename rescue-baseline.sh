@@ -23,7 +23,7 @@ add(){ SUMMARY="$SUMMARY
 pkg(){ [ -f package.json ] && node -e "const p=require('./package.json');const d={...p.dependencies,...p.devDependencies};process.stdout.write(d['$1']||'')" 2>/dev/null; }
 major(){ echo "$1" | sed -E 's/^[^0-9]*([0-9]+).*/\1/;s/^[^0-9].*//'; }
 minor(){ echo "$1" | sed -E 's/^[^0-9]*[0-9]+\.([0-9]+).*/\1/;s/^[^0-9].*//'; }
-code_grep(){ git grep -nIE "$1" -- ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!node_modules' ':!dist' ':!build' 2>/dev/null; }
+code_grep(){ git grep -nIE "$1" -- ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!node_modules' ':!dist' ':!build' ':!rescue-baseline.sh' ':!rescue-smoke.cjs' ':!CLAUDE.md' ':!RESCUE-LOG*' ':!.claude' ':!INTAKE-CHECKLIST.md' ':!SETUP.md' 2>/dev/null; }
 
 echo "# Baseline $(basename "$PWD"): $(date -u +%F)"; [ $STATIC = 1 ] && echo "_static mode: nothing installed or built_"; echo
 echo "## Repo"
@@ -151,8 +151,8 @@ if [ $STATIC = 0 ] && [ -f package.json ]; then
     run expo-doctor "CI=1 npx -y expo-doctor@latest"; c=$?; add expo-doctor "$(ok $c), $(grep -oE '[0-9]+/[0-9]+ checks (passed|failed)' "$TMP/expo-doctor.log" | tail -1)"
     run expo-export "CI=1 npx --no-install expo export --platform android --output-dir $TMP/export"; add "expo export android (JS bundle)" "$(ok $?)"
   fi
-  if [ -f package-lock.json ]; then run audit "npm audit --omit=dev"; add "npm audit (prod)" "$(grep -oE '[0-9]+ vulnerabilit[a-z]+ \(.*\)' "$TMP/audit.log" | tail -1)"
-  elif [ $PM = yarn ] && [ ! -f .yarnrc.yml ]; then run audit "yarn audit --groups dependencies --summary"; add "yarn audit (prod)" "$(grep -oE '[0-9]+ vulnerabilities found' "$TMP/audit.log" | tail -1) ($(grep -oE 'Severity: .*' "$TMP/audit.log" | tail -1 | sed 's/Severity: //'))"
+  if [ -f package-lock.json ]; then run audit "npm audit --omit=dev"; A=$(grep -oE '[0-9]+ vulnerabilit[a-z]+ \(.*\)|found 0 vulnerabilities' "$TMP/audit.log" | tail -1); add "npm audit (prod)" "${A:-FAIL (network or registry error, re-run)}"
+  elif [ $PM = yarn ] && [ ! -f .yarnrc.yml ]; then run audit "yarn audit --groups dependencies --summary"; A=$(grep -oE '[0-9]+ vulnerabilities found' "$TMP/audit.log" | tail -1); [ -n "$A" ] && A="$A ($(grep -oE 'Severity: .*' "$TMP/audit.log" | tail -1 | sed 's/Severity: //'))"; add "yarn audit (prod)" "${A:-FAIL (network or registry error, re-run)}"
   elif [ $PM = pnpm ]; then run audit "pnpm audit --prod"; add "pnpm audit (prod)" "$(tail -1 "$TMP/audit.log")"; fi
 fi
 
